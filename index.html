@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WealthLens - Client Portfolio Reporting Prototype</title>
+<meta name="description" content="Prototype: holdings, family portfolio, XIRR, CAGR, capital gains and report-clarity checks for wealth advisors. Synthetic data.">
+<link rel="icon" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14231c;--emerald:#0b3d2e;--emerald2:#116149;--gold:#b8860b;--paper:#f7f5ef;--sheet:#fff;--line:#d8d2c4;--muted:#5a665f;--bad:#a83226;--good:#116149}
+*{box-sizing:border-box}body{margin:0;font-family:"IBM Plex Sans",sans-serif;color:var(--ink);background:var(--paper)}
+a{color:var(--emerald2)}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.layout{display:grid;grid-template-columns:320px 1fr;min-height:100vh}
+aside{background:var(--emerald);color:#eef5f0;padding:28px 24px}
+aside h1{font-family:Fraunces,serif;font-size:34px;line-height:1.05;margin:0 0 10px}
+aside p{color:#cfe0d6;line-height:1.55;font-size:14px}
+.badge{display:inline-block;border:1px solid #7fae9a;padding:3px 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:16px}
+.steps{counter-reset:s;padding:0;list-style:none}.steps li{counter-increment:s;margin:14px 0;padding-left:34px;position:relative;font-size:14px;line-height:1.45;color:#e6efe9}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border:1px solid var(--gold);color:#f3d27a;display:grid;place-items:center;font-family:"IBM Plex Mono",monospace;font-size:12px}
+.cta{display:inline-block;background:#f3d27a;color:#14231c;font-weight:600;padding:12px 16px;text-decoration:none;margin-top:10px}
+main{padding:26px;max-width:1180px;width:100%;margin:0 auto}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-top:6px solid var(--gold);padding:22px}
+h2{font-family:Fraunces,serif;margin:0 0 4px;font-size:26px}h3{margin:26px 0 8px;font-size:15px;letter-spacing:.02em}
+.sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+.tabs{display:flex;gap:0;flex-wrap:wrap}.tabs button{font:inherit;padding:10px 14px;border:1px solid var(--emerald);background:#fff;cursor:pointer;min-height:44px}
+.tabs button[aria-pressed="true"]{background:var(--emerald);color:#fff;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);margin:18px 0}
+.kpi{padding:14px;border-right:1px solid var(--line)}.kpi:last-child{border-right:0}
+.kpi label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.kpi strong{display:block;font-family:"IBM Plex Mono",monospace;font-size:21px;margin-top:4px}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:13px}.scroll{overflow-x:auto}
+th,td{padding:9px 8px;border-bottom:1px solid #e7e2d4;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border-bottom:2px solid var(--ink)}
+td.num{font-family:"IBM Plex Mono",monospace}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.bar{display:flex;height:26px;border:1px solid var(--ink);overflow:hidden;margin:8px 0}
+.bar div{min-width:2px}.legend{font-size:13px;line-height:1.9}.sw{display:inline-block;width:11px;height:11px;margin-right:7px;border:1px solid #0003}
+.check{border-left:4px solid var(--gold);background:#fbf7ea;padding:10px 12px;margin:8px 0;font-size:13px;line-height:1.5}
+.check.ok{border-color:var(--good);background:#eef6f1}
+label.f{display:block;font-size:12px;font-weight:600;margin:10px 0 4px}
+input,select{font:inherit;padding:10px;border:1px solid #9aa79f;width:100%;min-height:44px;background:#fff}
+.btn{font:inherit;font-weight:600;background:var(--emerald);color:#fff;border:0;padding:12px 16px;cursor:pointer;min-height:44px;margin-top:12px}
+.btn.alt{background:#fff;color:var(--emerald);border:1px solid var(--emerald)}
+.takeaway{font-family:Fraunces,serif;font-size:19px;line-height:1.4;border-top:2px solid var(--ink);padding-top:14px;margin-top:24px}
+.note{font-size:12px;color:var(--muted);line-height:1.6}
+@media(max-width:860px){.layout{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.kpi{border-bottom:1px solid var(--line)}.grid{grid-template-columns:1fr}main{padding:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+</style></head><body>
+<div class="layout">
+<aside>
+<span class="badge">Prototype · Synthetic data</span>
+<h1>WealthLens</h1>
+<p><strong>What:</strong> a client portfolio report an advisor can explain in one sitting - holdings, family view, XIRR, CAGR, capital gains.</p>
+<p><strong>Why:</strong> clients distrust returns they cannot reconcile. Absolute return hides SIP timing; stale NAVs and missing folios quietly break trust.</p>
+<ol class="steps">
+<li>Pick a family member, or the whole family.</li>
+<li>Read invested vs current, then XIRR beside absolute return.</li>
+<li>Run a redemption to see FIFO short vs long-term gains.</li>
+</ol>
+<a class="cta" href="#report">Open the sample report</a>
+<p style="margin-top:20px">Built by Aryan Vani as a product prototype. No real clients, folios, NAVs or tax advice.</p>
+</aside>
+<main id="report">
+<div class="sheet">
+<h2 id="title">Family portfolio report</h2>
+<p class="sub">As of 18 Dec 2026 · Synthetic holdings for a fictional family · Amounts in INR</p>
+<div class="tabs" role="group" aria-label="Family member">
+<button data-member="family" aria-pressed="true">Whole family</button>
+<button data-member="Aarav" aria-pressed="false">Aarav</button>
+<button data-member="Meera" aria-pressed="false">Meera</button>
+<button data-member="Kabir" aria-pressed="false">Kabir</button>
+</div>
+<div class="kpis" id="kpis"></div>
+<h3>Holdings</h3>
+<div class="scroll"><table><thead><tr><th>Holding</th><th>Owner</th><th>Asset</th><th>Invested</th><th>Current</th><th>Gain</th><th>Absolute</th><th>XIRR</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="grid">
+<section><h3>Allocation</h3><div class="bar" id="bar" aria-label="Allocation bar"></div><div class="legend" id="legend"></div>
+<p class="note">What to notice: allocation is by current value, not invested amount - drift is the story an advisor rebalances against.</p></section>
+<section><h3>Report clarity checks</h3><div id="checks"></div></section>
+</div>
+<h3>Redemption: capital gains preview (FIFO)</h3>
+<div class="grid">
+<div>
+<label class="f" for="holding">Holding</label><select id="holding"></select>
+<label class="f" for="units">Units to redeem</label><input id="units" type="number" min="1" value="400">
+<button class="btn" id="run">Preview capital gains</button>
+<button class="btn alt" id="csv">Download holdings CSV</button>
+</div>
+<div id="gains" aria-live="polite"></div>
+</div>
+<p class="takeaway" id="takeaway"></p>
+<p class="note">Method: XIRR solves the money-weighted return over dated cashflows plus current value. CAGR is shown only where a single lump sum makes it meaningful in the holding detail. Capital-gains split uses illustrative holding thresholds (equity/equity MF over 12 months, other assets over 24 months) and FIFO lots. This is a reporting prototype, not tax or investment advice.</p>
+</div>
+</main></div>
+<script src="logic.js"></script>
+<script>
+const ASOF='2026-12-18';
+const H=[
+{name:'Nifty 50 Index Fund - Direct Growth',owner:'Aarav',assetClass:'Mutual Fund',invested:720000,current:918000,units:2400,nav:382.5,navDate:'2026-12-17',folio:'F-100231',cashflows:[{date:'2022-01-10',amount:300000},{date:'2023-01-10',amount:210000},{date:'2024-01-10',amount:210000}],lots:[{date:'2022-01-10',units:1000,costPerUnit:300},{date:'2023-01-10',units:700,costPerUnit:300},{date:'2024-01-10',units:700,costPerUnit:300}]},
+{name:'Flexi Cap Fund - Direct Growth',owner:'Meera',assetClass:'Mutual Fund',invested:540000,current:612000,units:1800,nav:340,navDate:'2026-12-17',folio:'F-100845',cashflows:[{date:'2023-04-05',amount:270000},{date:'2024-04-05',amount:270000}],lots:[{date:'2023-04-05',units:900,costPerUnit:300},{date:'2024-04-05',units:900,costPerUnit:300}]},
+{name:'ELSS Tax Saver Fund',owner:'Aarav',assetClass:'Mutual Fund',invested:450000,current:498000,units:1500,nav:332,navDate:'2026-12-02',folio:'',cashflows:[{date:'2023-03-15',amount:150000},{date:'2024-03-15',amount:150000},{date:'2025-03-15',amount:150000}],lots:[{date:'2023-03-15',units:500,costPerUnit:300},{date:'2024-03-15',units:500,costPerUnit:300},{date:'2025-03-15',units:500,costPerUnit:300}]},
+{name:'Listed equity basket (6 stocks)',owner:'Meera',assetClass:'Equity',invested:600000,current:786000,units:900,nav:873.33,navDate:'2026-12-17',folio:'DP-7781',cashflows:[{date:'2022-06-01',amount:600000}],lots:[{date:'2022-06-01',units:900,costPerUnit:666.67}]},
+{name:'Short Duration Debt Fund',owner:'Kabir',assetClass:'Debt',invested:800000,current:864000,units:32000,nav:27,navDate:'2026-12-17',folio:'F-200110',cashflows:[{date:'2023-01-01',amount:800000}],lots:[{date:'2023-01-01',units:32000,costPerUnit:25}]},
+{name:'Gold ETF',owner:'Kabir',assetClass:'Gold',invested:200000,current:268000,units:3200,nav:83.75,navDate:'2026-12-16',folio:'DP-7782',cashflows:[{date:'2022-11-01',amount:200000}],lots:[{date:'2022-11-01',units:3200,costPerUnit:62.5}]},
+{name:'Small Cap Fund - Direct Growth',owner:'Aarav',assetClass:'Mutual Fund',invested:360000,current:331000,units:1100,nav:300.91,navDate:'2026-12-17',folio:'F-100990',cashflows:[{date:'2025-01-06',amount:180000},{date:'2025-07-06',amount:180000}],lots:[{date:'2025-01-06',units:600,costPerUnit:300},{date:'2025-07-06',units:500,costPerUnit:360}]}
+];
+const fmt=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const pct=r=>r==null?'—':(r*100).toFixed(1)+'%';
+const colors={'Mutual Fund':'#116149','Equity':'#b8860b','Debt':'#33546d','Gold':'#8a5a12'};
+let member='family';
+function view(){return member==='family'?H:H.filter(h=>h.owner===member)}
+function render(){
+ const hs=view(), s=WealthLens.summarise(hs,ASOF);
+ document.getElementById('title').textContent=member==='family'?'Family portfolio report':member+"'s portfolio report";
+ document.getElementById('kpis').innerHTML=[['Invested',fmt(s.invested)],['Current value',fmt(s.current)],['Gain',fmt(s.gain)],['XIRR (money-weighted)',pct(s.xirr)]].map(([l,v],i)=>`<div class="kpi"><label>${l}</label><strong class="${i===2?(s.gain>=0?'pos':'neg'):''}">${v}</strong></div>`).join('');
+ document.getElementById('rows').innerHTML=hs.map(h=>{const one=WealthLens.summarise([h],ASOF);return `<tr><td><strong>${h.name}</strong><br><span class="note">${h.folio||'No folio on file'} · NAV ${h.navDate}</span></td><td>${h.owner}</td><td>${h.assetClass}</td><td class="num">${fmt(h.invested)}</td><td class="num">${fmt(h.current)}</td><td class="num ${h.current>=h.invested?'pos':'neg'}">${fmt(h.current-h.invested)}</td><td class="num">${pct(WealthLens.absoluteReturn(h.invested,h.current))}</td><td class="num">${pct(one.xirr)}</td></tr>`}).join('');
+ const alloc=WealthLens.allocation(hs);
+ document.getElementById('bar').innerHTML=alloc.map(a=>`<div style="width:${a.pct*100}%;background:${colors[a.assetClass]||'#666'}" title="${a.assetClass} ${pct(a.pct)}"></div>`).join('');
+ document.getElementById('legend').innerHTML=alloc.map(a=>`<span class="sw" style="background:${colors[a.assetClass]||'#666'}"></span>${a.assetClass} <strong>${pct(a.pct)}</strong> · ${fmt(a.value)}<br>`).join('');
+ document.getElementById('checks').innerHTML=WealthLens.clarityChecks(hs,ASOF).map(c=>`<div class="check ${c.level==='ok'?'ok':''}">${c.text}</div>`).join('');
+ document.getElementById('holding').innerHTML=hs.map((h,i)=>`<option value="${H.indexOf(h)}">${h.name} (${h.owner})</option>`).join('');
+ document.getElementById('takeaway').textContent=`Takeaway: ${member==='family'?'the family is':member+' is'} up ${pct(s.absolute)} in absolute terms, but XIRR is ${pct(s.xirr)} a year once SIP timing counts. That gap is exactly what a good report explains instead of hiding.`;
+ preview();
+}
+function preview(){
+ const h=H[+document.getElementById('holding').value]; if(!h)return;
+ const units=Math.min(+document.getElementById('units').value||0,h.units);
+ const g=WealthLens.capitalGains(h.lots,units,h.nav,ASOF,h.assetClass);
+ document.getElementById('gains').innerHTML=`<div class="check"><strong>${units.toLocaleString('en-IN')} units</strong> of ${h.name} at NAV ₹${h.nav}<br>Proceeds <strong>${fmt(units*h.nav)}</strong> · Cost basis (FIFO) ${fmt(g.costBasis)}<br>Short-term gain <strong>${fmt(g.shortTerm)}</strong> · Long-term gain <strong>${fmt(g.longTerm)}</strong><br><span class="note">Illustrative split only. Confirm holding period and tax treatment before acting.</span></div>`;
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{member=b.dataset.member;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+document.getElementById('run').onclick=preview;
+document.getElementById('holding').onchange=preview;
+document.getElementById('csv').onclick=()=>{
+ const rows=[['Holding','Owner','Asset class','Invested','Current','Gain','Absolute %'],...view().map(h=>[h.name,h.owner,h.assetClass,h.invested,h.current,h.current-h.invested,(WealthLens.absoluteReturn(h.invested,h.current)*100).toFixed(2)])];
+ const csv=rows.map(r=>r.map(c=>`"${String(c).replaceAll('"','""')}"`).join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='wealthlens-holdings.csv';a.click();URL.revokeObjectURL(a.href);
+};
+render();
+</script></body></html>
