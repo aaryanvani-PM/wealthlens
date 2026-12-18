@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>WealthLens - Client Portfolio Reporting Prototype</title>
 <meta name="description" content="Prototype: holdings, family portfolio, XIRR, CAGR, capital gains and report-clarity checks for wealth advisors. Synthetic data.">
-<link rel="icon" href="favicon.svg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%230b3d2e%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-size=%2718%27 text-anchor=%27middle%27 fill=%27%23f3d27a%27 font-family=%27Georgia%27%3EW%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#14231c;--emerald:#0b3d2e;--emerald2:#116149;--gold:#b8860b;--paper:#f7f5ef;--sheet:#fff;--line:#d8d2c4;--muted:#5a665f;--bad:#a83226;--good:#116149}
@@ -43,7 +43,11 @@ input,select{font:inherit;padding:10px;border:1px solid #9aa79f;width:100%;min-h
 .btn.alt{background:#fff;color:var(--emerald);border:1px solid var(--emerald)}
 .takeaway{font-family:Fraunces,serif;font-size:19px;line-height:1.4;border-top:2px solid var(--ink);padding-top:14px;margin-top:24px}
 .note{font-size:12px;color:var(--muted);line-height:1.6}
-@media(max-width:860px){.layout{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.kpi{border-bottom:1px solid var(--line)}.grid{grid-template-columns:1fr}main{padding:14px}}
+.members{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 4px}
+.member{border:1px solid var(--line);border-top:4px solid var(--emerald2);padding:12px;display:flex;flex-direction:column;gap:3px;font-size:13px}
+.member strong{font-family:Fraunces,serif;font-size:18px}
+.loaded{display:inline-block;background:#eef6f1;border:1px solid var(--emerald2);color:var(--emerald);font-weight:600;padding:4px 9px;font-size:12px;margin-bottom:12px}
+@media(max-width:860px){.members{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.kpi{border-bottom:1px solid var(--line)}.grid{grid-template-columns:1fr}main{padding:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 html{scroll-behavior:smooth}
 </style></head><body>
@@ -65,35 +69,123 @@ html{scroll-behavior:smooth}
 <div class="sheet">
 <h2 id="title">Family portfolio report</h2>
 <p class="sub">As of 18 Dec 2026 · Synthetic holdings for a fictional family · Amounts in INR</p>
+<span class="loaded">Sample data prefilled — Aarav, Meera &amp; Kabir. No setup, no upload: just explore the report below.</span>
+<div class="members" id="members"><div class="member"><strong>Aarav</strong><span>3 holdings · ₹17,47,000</span><span>Invested ₹15,30,000 · Gain ₹2,17,000</span><span>XIRR <b>4.3%</b> · Absolute 14.2%</span></div><div class="member"><strong>Meera</strong><span>2 holdings · ₹13,98,000</span><span>Invested ₹11,40,000 · Gain ₹2,58,000</span><span>XIRR <b>5.3%</b> · Absolute 22.6%</span></div><div class="member"><strong>Kabir</strong><span>2 holdings · ₹11,32,000</span><span>Invested ₹10,00,000 · Gain ₹1,32,000</span><span>XIRR <b>3.1%</b> · Absolute 13.2%</span></div></div>
 <div class="tabs" role="group" aria-label="Family member">
 <button data-member="family" aria-pressed="true">Whole family</button>
 <button data-member="Aarav" aria-pressed="false">Aarav</button>
 <button data-member="Meera" aria-pressed="false">Meera</button>
 <button data-member="Kabir" aria-pressed="false">Kabir</button>
 </div>
-<div class="kpis" id="kpis"></div>
+<div class="kpis" id="kpis"><div class="kpi"><label>Invested</label><strong class="">₹36,70,000</strong></div><div class="kpi"><label>Current value</label><strong class="">₹42,77,000</strong></div><div class="kpi"><label>Gain</label><strong class="pos">₹6,07,000</strong></div><div class="kpi"><label>XIRR (money-weighted)</label><strong class="">4.3%</strong></div></div>
 <h3>Holdings</h3>
-<div class="scroll"><table><thead><tr><th>Holding</th><th>Owner</th><th>Asset</th><th>Invested</th><th>Current</th><th>Gain</th><th>Absolute</th><th>XIRR</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>Holding</th><th>Owner</th><th>Asset</th><th>Invested</th><th>Current</th><th>Gain</th><th>Absolute</th><th>XIRR</th></tr></thead><tbody id="rows"><tr><td><strong>Nifty 50 Index Fund - Direct Growth</strong><br><span class="note">F-100231 · NAV 2026-12-17</span></td><td>Aarav</td><td>Mutual Fund</td><td class="num">₹7,20,000</td><td class="num">₹9,18,000</td><td class="num pos">₹1,98,000</td><td class="num">27.5%</td><td class="num">6.1%</td></tr><tr><td><strong>Flexi Cap Fund - Direct Growth</strong><br><span class="note">F-100845 · NAV 2026-12-17</span></td><td>Meera</td><td>Mutual Fund</td><td class="num">₹5,40,000</td><td class="num">₹6,12,000</td><td class="num pos">₹72,000</td><td class="num">13.3%</td><td class="num">4.0%</td></tr><tr><td><strong>ELSS Tax Saver Fund</strong><br><span class="note">No folio on file · NAV 2026-12-02</span></td><td>Aarav</td><td>Mutual Fund</td><td class="num">₹4,50,000</td><td class="num">₹4,98,000</td><td class="num pos">₹48,000</td><td class="num">10.7%</td><td class="num">3.7%</td></tr><tr><td><strong>Listed equity basket (6 stocks)</strong><br><span class="note">DP-7781 · NAV 2026-12-17</span></td><td>Meera</td><td>Equity</td><td class="num">₹6,00,000</td><td class="num">₹7,86,000</td><td class="num pos">₹1,86,000</td><td class="num">31.0%</td><td class="num">6.1%</td></tr><tr><td><strong>Short Duration Debt Fund</strong><br><span class="note">F-200110 · NAV 2026-12-17</span></td><td>Kabir</td><td>Debt</td><td class="num">₹8,00,000</td><td class="num">₹8,64,000</td><td class="num pos">₹64,000</td><td class="num">8.0%</td><td class="num">2.0%</td></tr><tr><td><strong>Gold ETF</strong><br><span class="note">DP-7782 · NAV 2026-12-16</span></td><td>Kabir</td><td>Gold</td><td class="num">₹2,00,000</td><td class="num">₹2,68,000</td><td class="num pos">₹68,000</td><td class="num">34.0%</td><td class="num">7.3%</td></tr><tr><td><strong>Small Cap Fund - Direct Growth</strong><br><span class="note">F-100990 · NAV 2026-12-17</span></td><td>Aarav</td><td>Mutual Fund</td><td class="num">₹3,60,000</td><td class="num">₹3,31,000</td><td class="num neg">₹-29,000</td><td class="num">-8.1%</td><td class="num">-4.8%</td></tr></tbody></table></div>
 <div class="grid">
-<section><h3>Allocation</h3><div class="bar" id="bar" aria-label="Allocation bar"></div><div class="legend" id="legend"></div>
+<section><h3>Allocation</h3><div class="bar" id="bar" aria-label="Allocation bar"><div style="width:55.15548281505729%;background:#116149" title="Mutual Fund 55.2%"></div><div style="width:20.201075520224457%;background:#33546d" title="Debt 20.2%"></div><div style="width:18.377367313537526%;background:#b8860b" title="Equity 18.4%"></div><div style="width:6.266074351180734%;background:#8a5a12" title="Gold 6.3%"></div></div><div class="legend" id="legend"><span class="sw" style="background:#116149"></span>Mutual Fund <strong>55.2%</strong> · ₹23,59,000<br><span class="sw" style="background:#33546d"></span>Debt <strong>20.2%</strong> · ₹8,64,000<br><span class="sw" style="background:#b8860b"></span>Equity <strong>18.4%</strong> · ₹7,86,000<br><span class="sw" style="background:#8a5a12"></span>Gold <strong>6.3%</strong> · ₹2,68,000<br></div>
 <p class="note">What to notice: allocation is by current value, not invested amount - drift is the story an advisor rebalances against.</p></section>
-<section><h3>Report clarity checks</h3><div id="checks"></div></section>
+<section><h3>Report clarity checks</h3><div id="checks"><div class="check ">ELSS Tax Saver Fund: NAV is 16 days old (2026-12-02). Returns may be understated.</div><div class="check ">ELSS Tax Saver Fund: no folio/account reference on file. Reconciliation will be manual.</div><div class="check ">Small Cap Fund - Direct Growth: below invested amount. Show XIRR beside absolute return so SIP timing is visible.</div></div></section>
 </div>
 <h3>Redemption: capital gains preview (FIFO)</h3>
 <div class="grid">
 <div>
-<label class="f" for="holding">Holding</label><select id="holding"></select>
+<label class="f" for="holding">Holding</label><select id="holding"><option value="0">Nifty 50 Index Fund - Direct Growth (Aarav)</option><option value="1">Flexi Cap Fund - Direct Growth (Meera)</option><option value="2">ELSS Tax Saver Fund (Aarav)</option><option value="3">Listed equity basket (6 stocks) (Meera)</option><option value="4">Short Duration Debt Fund (Kabir)</option><option value="5">Gold ETF (Kabir)</option><option value="6">Small Cap Fund - Direct Growth (Aarav)</option></select>
 <label class="f" for="units">Units to redeem</label><input id="units" type="number" min="1" value="400">
 <button class="btn" id="run">Preview capital gains</button>
 <button class="btn alt" id="csv">Download holdings CSV</button>
 </div>
-<div id="gains" aria-live="polite"></div>
+<div id="gains" aria-live="polite"><div class="check"><strong>400 units</strong> of Nifty 50 Index Fund - Direct Growth at NAV ₹382.5<br>Proceeds <strong>₹1,53,000</strong> · Cost basis (FIFO) ₹1,20,000<br>Short-term gain <strong>₹0</strong> · Long-term gain <strong>₹33,000</strong><br><span class="note">Illustrative split only. Confirm holding period and tax treatment before acting.</span></div></div>
 </div>
-<p class="takeaway" id="takeaway"></p>
+<p class="takeaway" id="takeaway">Takeaway: the family is up 16.5% in absolute terms, but XIRR is 4.3% a year once SIP timing counts. That gap is exactly what a good report explains instead of hiding.</p>
 <p class="note">Method: XIRR solves the money-weighted return over dated cashflows plus current value. CAGR is shown only where a single lump sum makes it meaningful in the holding detail. Capital-gains split uses illustrative holding thresholds (equity/equity MF over 12 months, other assets over 24 months) and FIFO lots. This is a reporting prototype, not tax or investment advice.</p>
 </div>
 </main></div>
-<script src="logic.js"></script>
+<script>
+/* WealthLens logic inlined so index.html is self-contained (logic.js kept for tests). */
+// WealthLens logic - pure, tested. Synthetic data only.
+(function (root) {
+  const DAY = 86400000;
+  function xirr(cashflows, guess = 0.1) {
+    // cashflows: [{date:'YYYY-MM-DD', amount}] outflows negative, final value positive
+    if (!cashflows || cashflows.length < 2) return null;
+    const t0 = new Date(cashflows[0].date).getTime();
+    const years = cashflows.map(c => (new Date(c.date).getTime() - t0) / (365 * DAY));
+    let r = guess;
+    for (let i = 0; i < 100; i++) {
+      let f = 0, d = 0;
+      cashflows.forEach((c, j) => {
+        const disc = Math.pow(1 + r, years[j]);
+        f += c.amount / disc;
+        d += -years[j] * c.amount / (disc * (1 + r));
+      });
+      if (Math.abs(f) < 1e-7) return r;
+      if (d === 0 || !isFinite(d)) return null;
+      const next = r - f / d;
+      if (!isFinite(next) || next <= -0.9999) return null;
+      if (Math.abs(next - r) < 1e-10) return next;
+      r = next;
+    }
+    return r;
+  }
+  function cagr(begin, end, years) {
+    if (begin <= 0 || end < 0 || years <= 0) return null;
+    return Math.pow(end / begin, 1 / years) - 1;
+  }
+  function absoluteReturn(invested, current) {
+    if (!invested) return null;
+    return (current - invested) / invested;
+  }
+  // FIFO capital gains. lots:[{date,units,costPerUnit}], redeemUnits, redeemPrice, redeemDate, assetClass
+  // Illustrative holding thresholds: equity/equity MF >12m = long-term; others >24m. Not tax advice.
+  function capitalGains(lots, redeemUnits, redeemPrice, redeemDate, assetClass) {
+    const thresholdMonths = (assetClass === 'Equity' || assetClass === 'Mutual Fund') ? 12 : 24;
+    let remaining = redeemUnits, st = 0, lt = 0, cost = 0;
+    const sorted = [...lots].sort((a, b) => a.date.localeCompare(b.date));
+    for (const lot of sorted) {
+      if (remaining <= 0) break;
+      const take = Math.min(lot.units, remaining);
+      const gain = take * (redeemPrice - lot.costPerUnit);
+      const months = (new Date(redeemDate) - new Date(lot.date)) / (30.4375 * DAY);
+      if (months > thresholdMonths) lt += gain; else st += gain;
+      cost += take * lot.costPerUnit;
+      remaining -= take;
+    }
+    return { shortTerm: st, longTerm: lt, total: st + lt, costBasis: cost, unfilledUnits: remaining };
+  }
+  function allocation(holdings) {
+    const total = holdings.reduce((s, h) => s + h.current, 0);
+    const by = {};
+    holdings.forEach(h => { by[h.assetClass] = (by[h.assetClass] || 0) + h.current; });
+    return Object.entries(by).map(([assetClass, value]) => ({ assetClass, value, pct: total ? value / total : 0 }))
+      .sort((a, b) => b.value - a.value);
+  }
+  function summarise(holdings, asOf) {
+    const invested = holdings.reduce((s, h) => s + h.invested, 0);
+    const current = holdings.reduce((s, h) => s + h.current, 0);
+    const flows = [];
+    holdings.forEach(h => h.cashflows.forEach(c => flows.push({ date: c.date, amount: -c.amount })));
+    flows.sort((a, b) => a.date.localeCompare(b.date));
+    flows.push({ date: asOf, amount: current });
+    return { invested, current, gain: current - invested, absolute: absoluteReturn(invested, current), xirr: xirr(flows) };
+  }
+  function clarityChecks(holdings, asOf) {
+    const checks = [];
+    holdings.forEach(h => {
+      const staleDays = Math.round((new Date(asOf) - new Date(h.navDate)) / DAY);
+      if (staleDays > 3) checks.push({ level: 'warn', text: `${h.name}: NAV is ${staleDays} days old (${h.navDate}). Returns may be understated.` });
+      if (!h.folio) checks.push({ level: 'warn', text: `${h.name}: no folio/account reference on file. Reconciliation will be manual.` });
+      if (h.current < h.invested) checks.push({ level: 'info', text: `${h.name}: below invested amount. Show XIRR beside absolute return so SIP timing is visible.` });
+    });
+    const alloc = allocation(holdings);
+    if (alloc.length && alloc[0].pct > 0.6) checks.push({ level: 'info', text: `${alloc[0].assetClass} is ${(alloc[0].pct * 100).toFixed(0)}% of the portfolio. Flag concentration in the client report.` });
+    if (!checks.length) checks.push({ level: 'ok', text: 'All holdings have fresh NAVs and folio references.' });
+    return checks;
+  }
+  const api = { xirr, cagr, absoluteReturn, capitalGains, allocation, summarise, clarityChecks };
+  if (typeof module !== 'undefined') module.exports = api;
+  root.WealthLens = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
 <script>
 const ASOF='2026-12-18';
 const H=[
@@ -120,6 +212,7 @@ function render(){
  document.getElementById('legend').innerHTML=alloc.map(a=>`<span class="sw" style="background:${colors[a.assetClass]||'#666'}"></span>${a.assetClass} <strong>${pct(a.pct)}</strong> · ${fmt(a.value)}<br>`).join('');
  document.getElementById('checks').innerHTML=WealthLens.clarityChecks(hs,ASOF).map(c=>`<div class="check ${c.level==='ok'?'ok':''}">${c.text}</div>`).join('');
  document.getElementById('holding').innerHTML=hs.map((h,i)=>`<option value="${H.indexOf(h)}">${h.name} (${h.owner})</option>`).join('');
+ document.getElementById('members').innerHTML=['Aarav','Meera','Kabir'].map(name=>{const hs2=H.filter(h=>h.owner===name),ms=WealthLens.summarise(hs2,ASOF);return `<div class="member"><strong>${name}</strong><span>${hs2.length} holdings · ${fmt(ms.current)}</span><span>Invested ${fmt(ms.invested)} · Gain ${fmt(ms.gain)}</span><span>XIRR <b>${pct(ms.xirr)}</b> · Absolute ${pct(ms.absolute)}</span></div>`}).join('');
  document.getElementById('takeaway').textContent=`Takeaway: ${member==='family'?'the family is':member+' is'} up ${pct(s.absolute)} in absolute terms, but XIRR is ${pct(s.xirr)} a year once SIP timing counts. That gap is exactly what a good report explains instead of hiding.`;
  preview();
 }
